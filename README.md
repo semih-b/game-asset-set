@@ -1,6 +1,6 @@
 # Game assets in 3D
 
-A static website with original game characters, props and motion sets: https://semih-b.github.io/character-set/. The start page has a tab for each, with filters by tag. Tab and filters are kept in the address, so a filtered view can be shared.
+A static website with original game characters, props and motion sets: https://semih-b.github.io/game-asset-set/. The start page has a tab for each, with filters by tag. Tab and filters are kept in the address, so a filtered view can be shared.
 
 The assets were designed, modelled, textured and animated by an AI model (DeepSeek) that writes Blender scripts. These are light web versions: the models as they are, the textures in 1K and 2K instead of 4K.
 
