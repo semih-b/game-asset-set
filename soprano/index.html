@@ -348,6 +348,11 @@ function box(list) {
   for (const p of list) { const n = p.geometry.attributes.position.count, step = Math.max(1, n / 2500 | 0); for (let i = 0; i < n; i += step) b.expandByPoint(p.getVertexPosition(i, v).applyMatrix4(p.matrixWorld)) }
   return b
 }
+function headbone() {
+  let bone = scene.getObjectByName('head')
+  if (!bone) scene.traverse(o => { if (!bone && o.isBone && /head|skull/i.test(o.name)) bone = o })
+  return bone
+}
 function eye(which, now) {
   if (whole.isEmpty()) return                                              // still loading
   const h = whole.max.y - whole.min.y, prop = !F.bones, slim = stage.clientWidth < 560      // on a phone the name stands above the head
@@ -356,8 +361,9 @@ function eye(which, now) {
   const far = prop ? spread(s) : reach(h * (slim ? 1.62 : 1.3), wide) + (s.z < h * .8 ? 0 : s.z * .2)
   if (prop && which === 'head') return go(mid, new THREE.Vector3(-.18, 1, .55), far)
   if (which === 'head') {
-    const b = box(pieces.filter(p => F.head.includes(F.groups[p.userData.group]))), skull = F.faces?.length && scene.getObjectByName('head')
+    const b = box(pieces.filter(p => F.head.includes(F.groups[p.userData.group]))), lost = b.isEmpty() || b.max.y - b.min.y < h * .07, skull = (F.faces?.length || lost) && headbone()
     if (skull) { const c = skull.getWorldPosition(new THREE.Vector3()); b.expandByPoint(c.clone().add(new THREE.Vector3(-.1, -.07, 0))).expandByPoint(c.add(new THREE.Vector3(.1, .2, .1))) }      // the whole face, not only hair and hat
+    else if (lost) b.setFromCenterAndSize(new THREE.Vector3(c.x, whole.max.y - h * .08, c.z), new THREE.Vector3(h * .15, h * .16, h * .15))      // no part is called head, or only the eyes are, and there is no bone for it: the top of the figure
     const s = b.getSize(new THREE.Vector3())
     const deep = Math.max(0, s.z - .35) * .75                                // a long snout reaches towards the camera
     return go(b.getCenter(new THREE.Vector3()), new THREE.Vector3(deep ? -.75 : -.42, deep ? .12 : .06, 1), reach(s.y * 1.35, Math.max(s.x * 1.15, deep ? s.z * .8 : 0)) + deep)
